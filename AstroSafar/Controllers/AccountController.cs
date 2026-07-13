@@ -1,11 +1,202 @@
 ﻿using AstroSafar.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
+using System.Linq;
+
+namespace AstroSafar.Controllers
+{
+    public class AccountController : Controller
+    {
+        private readonly SpaceLearningDBContext _context;
+
+        public AccountController(SpaceLearningDBContext context)
+        {
+            _context = context;
+        }
+
+           
+        [HttpGet]
+        public IActionResult Register()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Register(Registration registration)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(registration);
+            }
+
+           
+            var existing = _context.Registrations.FirstOrDefault(r => r.Email == registration.Email);
+            if (existing != null)
+            {
+                ViewBag.ErrorMessage = "Email already exists!";
+                return View(registration);
+            }
+
+            
+            registration.DateOfBirth = registration.DateOfBirth ?? DateTime.Now;
+
+            _context.Registrations.Add(registration);
+            _context.SaveChanges();
+
+            return RedirectToAction("Login");
+        }
+
+        
+        [HttpGet]
+        public IActionResult Login(bool isClickedFromExporePage)
+        {
+            TempData["boolVaribale"] = isClickedFromExporePage;
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Login(string email, string password)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                ViewBag.Message = "Email and password are required";
+                return View();
+            }
+
+            var customer = _context.Registrations.FirstOrDefault(c => c.Email == email);
+
+            if (customer == null)
+            {
+                ViewBag.Message = "Email not found!";
+                return View();
+            }
+
+            if (customer.Password != password)
+            {
+                ViewBag.Message = "Incorrect password!";
+                return View();
+            }
+
+            // Success → Set Session
+            HttpContext.Session.SetInt32("CustomerId", customer.Id);
+            HttpContext.Session.SetString("CustomerName", customer.Firstname);
+            HttpContext.Session.SetString("UserEmail", customer.Email);
+
+            if (TempData["boolVaribale"] != null && (bool)TempData["boolVaribale"])
+            {
+                return RedirectToAction("EducationLevels", "Home");
+            }
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        public IActionResult Profile()
+        {
+            int? userId = HttpContext.Session.GetInt32("CustomerId");
+
+            if (userId == null)
+                return RedirectToAction("Login");
+
+            var user = _context.Registrations.Find(userId);
+
+            if (user == null)
+                return NotFound();
+
+            return View(user);
+        }
+
+       
+        [HttpGet]
+        public IActionResult EditProfile()
+        {
+            int? userId = HttpContext.Session.GetInt32("CustomerId");
+
+            if (userId == null)
+                return RedirectToAction("Login");
+
+            var user = _context.Registrations.Find(userId);
+
+            return View(user);
+        }
+
+        [HttpPost]
+        public IActionResult EditProfile(Registration model)
+        {
+            var user = _context.Registrations.Find(model.Id);
+
+            if (user == null)
+                return NotFound();
+
+            user.Firstname = model.Firstname;
+            user.Lastname = model.Lastname;
+            user.Email = model.Email;
+            user.Phone = model.Phone;
+            user.Password = model.Password;
+
+            _context.SaveChanges();
+
+            HttpContext.Session.SetString("CustomerName", user.Firstname);
+
+            TempData["SuccessMessage"] = "Profile updated successfully!";
+            return RedirectToAction("Profile");
+        }
+
+        
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Index", "Home");
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*using AstroSafar.Models;
+using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity.UI;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authorization;
 using System.Diagnostics;
 using Azure.Core;
 using System.Globalization;
@@ -14,15 +205,15 @@ namespace AstroSafar.Controllers
 {
     public class AccountController : Controller
     {
-        private readonly UserManager<IdentityUser> _userManager;
-        private readonly SignInManager<IdentityUser> _signInManager;
+        *//*private readonly UserManager<IdentityUser> _userManager;
+        private readonly SignInManager<IdentityUser> _signInManager;*//*
         private readonly SpaceLearningDBContext _context;
         private bool abcd = false;
-        public AccountController(SpaceLearningDBContext context, UserManager<IdentityUser> userManager, SignInManager<IdentityUser> signInManager)
+        public AccountController(SpaceLearningDBContext context)
         {
             _context = context;
-            _userManager = userManager;
-            _signInManager = signInManager;
+            *//*_userManager = userManager;
+            _signInManager = signInManager;*//*
         }
 
         
@@ -218,4 +409,4 @@ namespace AstroSafar.Controllers
 
 
     }
-}
+}*/

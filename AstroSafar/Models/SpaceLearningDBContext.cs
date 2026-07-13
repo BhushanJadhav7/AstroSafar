@@ -76,7 +76,23 @@ namespace AstroSafar.Models
                 .HasMany<ExamResult>()
                 .WithOne(e => e.Enrollment)
                 .HasForeignKey(e => e.EnrollmentId)
-                .OnDelete(DeleteBehavior.NoAction); // No cascade delete for ExamResult from Enrollment
+                .OnDelete(DeleteBehavior.NoAction);
+
+            // Fix: UnitProgress → CourseAdmin & UnitAdmin (prevent multiple cascade paths)
+            modelBuilder.Entity<UnitProgress>()
+                .HasOne(up => up.CourseAdmin)
+                .WithMany()
+                .HasForeignKey(up => up.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<UnitProgress>()
+                .HasOne(up => up.UnitAdmin)
+                .WithMany()
+                .HasForeignKey(up => up.UnitId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+            // No cascade delete for ExamResult from Enrollment
         }
     }
 }

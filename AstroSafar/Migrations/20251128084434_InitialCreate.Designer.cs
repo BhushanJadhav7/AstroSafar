@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AstroSafar.Migrations
 {
     [DbContext(typeof(SpaceLearningDBContext))]
-    [Migration("20250501045817_certificatesh")]
-    partial class certificatesh
+    [Migration("20251128084434_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -355,10 +355,6 @@ namespace AstroSafar.Migrations
 
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
-
-                    b.Property<string>("CourseType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Options")
                         .IsRequired()
@@ -923,13 +919,13 @@ namespace AstroSafar.Migrations
                     b.HasOne("AstroSafar.Models.CourseAdmin", "CourseAdmin")
                         .WithMany()
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("AstroSafar.Models.UnitAdmin", "UnitAdmin")
                         .WithMany()
                         .HasForeignKey("UnitId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("CourseAdmin");

@@ -1,5 +1,5 @@
 ﻿
-using AstroSafar.Migrations;
+
 using AstroSafar.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
